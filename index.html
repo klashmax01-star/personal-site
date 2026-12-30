@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💙</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="scene">
+  <div class="photo-frame">
+    <img src="assets/images/partner.jpg" alt="">
+  </div>
+  <div class="music-player">
+
+    <button id="playBtn" aria-label="پخش و توقف">
+      <span id="playIcon">▶</span>
+    </button>
+
+    <div class="track">
+      <div class="time">
+        <span id="currentTime">0:00</span>
+        <span>/</span>
+        <span id="duration">0:00</span>
+      </div>
+      <input id="progress" type="range" min="0" max="100" value="0">
+    </div>
+
+    <button id="volumeBtn" type="button" aria-label="قطع صدا">🔊</button>
+
+    <a class="download" href="assets/music/darya.mp3"
+       download="Darya.mp3" aria-label="دانلود آهنگ">↓</a>
+
+    <audio id="song" preload="metadata">
+      <source src="assets/music/darya.mp3" type="audio/mpeg">
+    </audio>
+
+  </div>
+
+<div id="music-caption" dir="rtl">
+  <h3>بعضی احساس‌ها با کلمات گفتنی نیستن...</h3>
+  <p>گاهی فقط یک آهنگ کافیه تا حرف‌های ناگفته رو به یاد بیاریم.</p>
+</div>
+
+</main>
+
+<script>
+const song = document.getElementById('song');
+const playBtn = document.getElementById('playBtn');
+const playIcon = document.getElementById('playIcon');
+const progress = document.getElementById('progress');
+const currentTime = document.getElementById('currentTime');
+const duration = document.getElementById('duration');
+const volumeBtn = document.getElementById('volumeBtn');
+
+song.volume = 0.75;
+
+volumeBtn.addEventListener('click', () => {
+  song.muted = !song.muted;
+  volumeBtn.textContent = song.muted ? '🔇' : '🔊';
+  volumeBtn.setAttribute(
+    'aria-label',
+    song.muted ? 'فعال کردن صدا' : 'قطع صدا'
+  );
+});
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  return Math.floor(seconds / 60) + ':' +
+    String(Math.floor(seconds % 60)).padStart(2, '0');
+}
+
+playBtn.addEventListener('click', () => {
+  if (song.paused) song.play();
+  else song.pause();
+});
+
+song.addEventListener('play', () => playIcon.textContent = 'Ⅱ');
+song.addEventListener('pause', () => playIcon.textContent = '▶');
+
+song.addEventListener('loadedmetadata', () => {
+  duration.textContent = formatTime(song.duration);
+});
+
+song.addEventListener('timeupdate', () => {
+  currentTime.textContent = formatTime(song.currentTime);
+  progress.value = song.duration
+    ? (song.currentTime / song.duration) * 100 : 0;
+});
+
+progress.addEventListener('input', () => {
+  if (song.duration) {
+    song.currentTime = progress.value / 100 * song.duration;
+  }
+});
+</script>
+
+
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("snowCanvas");
+  const ctx = canvas.getContext("2d");
+  let flakes = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    flakes = Array.from({length: 75}, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 2.5 + 1,
+      speed: Math.random() * 1.1 + 0.5,
+      drift: Math.random() * 0.7 - 0.35,
+      opacity: Math.random() * 0.55 + 0.25
+    }));
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    flakes.forEach(f => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(225,245,255,${f.opacity})`;
+      ctx.shadowBlur = 7;
+      ctx.shadowColor = "#b9e8ff";
+      ctx.fill();
+
+      f.y += f.speed;
+      f.x += f.drift;
+
+      if (f.y > innerHeight + 5) {
+        f.y = -5;
+        f.x = Math.random() * innerWidth;
+      }
+      if (f.x > innerWidth) f.x = 0;
+      if (f.x < 0) f.x = innerWidth;
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  animate();
+})();
+</script>
+
+
+<canvas id="heartCanvas" aria-hidden="true"></canvas>
+<canvas id="heartCanvas" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("heartCanvas");
+  const ctx = canvas.getContext("2d");
+  let hearts = [];
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    hearts = Array.from({length: 13}, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      size: 5 + Math.random() * 5,
+      speed: 0.18 + Math.random() * 0.32,
+      drift: Math.random() * 0.3 - 0.15,
+      opacity: 0.18 + Math.random() * 0.22,
+      phase: Math.random() * 6.28
+    }));
+  }
+
+  function drawHeart(x, y, size, opacity) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 20, size / 20);
+    ctx.beginPath();
+    ctx.moveTo(0, 7);
+    ctx.bezierCurveTo(-20, -5, -10, -17, 0, -8);
+    ctx.bezierCurveTo(10, -17, 20, -5, 0, 7);
+    ctx.fillStyle = `rgba(255, 65, 95, ${opacity})`;
+    ctx.shadowColor = "#ff4968";
+    ctx.shadowBlur = 7;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    hearts.forEach(h => {
+      h.phase += 0.009;
+
+      drawHeart(
+        h.x + Math.sin(h.phase) * 5,
+        h.y,
+        h.size,
+        h.opacity
+      );
+
+      h.y -= h.speed;
+      h.x += h.drift;
+
+      if (h.y < -20) {
+        h.y = innerHeight + 15;
+        h.x = Math.random() * innerWidth;
+      }
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  addEventListener("resize", resize);
+  resize();
+  animate();
+})();
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const frame = document.querySelector(".photo-frame");
+  if (!frame || document.getElementById("newYearBadge")) return;
+
+  const badge = document.createElement("div");
+  badge.id = "newYearBadge";
+  badge.innerHTML =
+    '<span>2</span><span class="year-heart">♥</span><span>27</span>';
+  frame.appendChild(badge);
+});
+</script>
+<div class="site-copyright">© 2027 — Designed &amp; Owned by HOKMGAR_VR</div>
+
+<div class="corner-letter" id="envelopeButton" role="button" tabindex="0" aria-label="باز کردن نامه">
+  <div class="letter-envelope">
+    <div class="letter-back"></div>
+    <div class="letter-paper"></div>
+    <div class="letter-front"></div>
+    <div class="letter-flap"></div>
+    <div class="letter-heart">♥</div>
+  </div>
+</div>
+\n
+<section id="christmasLetter" class="christmas-letter" aria-hidden="true">
+  <button class="christmas-letter-close" type="button" aria-label="بستن نامه">×</button>
+
+  <div class="christmas-decor christmas-decor-one" aria-hidden="true">🎄</div>
+  <div class="christmas-decor christmas-decor-two" aria-hidden="true">🔔</div>
+  <div class="christmas-decor christmas-decor-three" aria-hidden="true">🍬</div>
+  <div class="christmas-decor christmas-decor-four" aria-hidden="true">🍫</div>
+  <div class="christmas-decor christmas-decor-five" aria-hidden="true">⭐</div>
+  <div class="christmas-decor christmas-decor-six" aria-hidden="true">❄️</div>
+
+  <article class="christmas-letter-paper">
+    <div class="christmas-letter-border">
+      <div class="christmas-letter-content">
+  <div class="love-letter-text" dir="rtl">
+  <p>
+    می‌دونم با بعضی اشتباهاتم رابطه قشنگمون رو خراب کردم و بابتش واقعاً پشیمونم.
+    نمی‌تونم گذشته رو تغییر بدم، اما دلم می‌خواد اگر تو هم بخوای،
+    این بار از نو شروع کنیم و رابطه‌ای قشنگ‌تر، محکم‌تر و پر از عشق بسازیم.
+  </p>
+
+  <h3>سال نو مبارک</h3>
+
+  <p>
+    امیدوارم سال جدید شروع فصل قشنگی برای هردومون باشه.
+  </p>
+
+  <p class="love-final">
+    دوستت دارم ❤️
+  </p>
+  <p>
+    بیشتر از چیزی که بتونم با کلمات بگم.
+  </p>
+</div>
+    </div>
+  </article>
+</section>
+
+
+
+<script>
+(() => {
+  const envelope = document.getElementById('envelopeButton');
+  const letter = document.getElementById('christmasLetter');
+  if (!envelope || !letter) return;
+
+  const closeButton = letter.querySelector('.christmas-letter-close');
+  let savedScroll = 0;
+
+  function openLetter(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (letter.classList.contains('is-open')) return;
+
+    savedScroll = window.scrollY;
+
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${savedScroll}px`;
+    document.body.style.width = '100%';
+
+    letter.classList.add('is-open');
+    document.body.classList.add('letter-is-open');
+    letter.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLetter(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    if (!letter.classList.contains('is-open')) return;
+
+    letter.classList.remove('is-open');
+    document.body.classList.remove('letter-is-open');
+    letter.setAttribute('aria-hidden', 'true');
+
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+
+    window.scrollTo(0, savedScroll);
+  }
+
+  envelope.addEventListener('click', openLetter);
+
+  envelope.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      openLetter(event);
+    }
+  });
+
+  closeButton.addEventListener('click', closeLetter);
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeLetter(event);
+  });
+})();
+</script>
+
+
+
+
+
+\n<script type="module" src="cat3d.js"></script>
+</body>
+</html>
